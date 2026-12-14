@@ -172,12 +172,16 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-          <p className="text-xs font-medium text-slate-500">รายรับเดือนนี้</p>
-          <p className="mt-1 text-xl font-bold text-emerald-600">
-            {formatTHB(summary.totalIncome)}
+          <p className="text-xs font-medium text-slate-500">เงินที่มีตอนนี้</p>
+          <p
+            className={`mt-1 text-xl font-bold ${
+              summary.cashOnHand < 0 ? 'text-rose-600' : 'text-emerald-600'
+            }`}
+          >
+            {formatTHB(summary.cashOnHand)}
           </p>
           <p className="mt-1 text-[11px] text-slate-400">
-            ฐานคำนวณงบทั้งเดือน
+            รายรับ {formatTHB(summary.totalIncome)} หักบิลที่จ่ายแล้วและรายจ่าย
           </p>
         </div>
 
@@ -201,7 +205,8 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
             {formatTHB(summary.totalFixedBills)}
           </p>
           <p className="mt-1 text-[11px] text-slate-400">
-            จ่ายแล้ว {formatTHB(summary.paidFixedBills)}
+            จ่ายแล้ว {formatTHB(summary.paidFixedBills)} • ค้างจ่าย{' '}
+            {formatTHB(Math.max(0, summary.totalFixedBills - summary.paidFixedBills))}
           </p>
         </div>
 

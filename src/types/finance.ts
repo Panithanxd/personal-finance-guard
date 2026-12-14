@@ -26,6 +26,8 @@ export interface FixedBill {
   amount: number;
   dueDay: number; // 1-31
   paidMonths: string[]; // ['2026-12', ...]
+  variable?: boolean; // ยอดไม่แน่นอน เช่น ค่าน้ำ ค่าไฟ: amount = ยอดกันไว้ก่อน
+  actualAmounts?: Record<string, number>; // ยอดจริงที่จ่าย แยกตามเดือน
 }
 
 export interface SavingsGoal {
@@ -61,6 +63,7 @@ export interface BudgetSummary {
   spentBeforeToday: number;
   spentToday: number;
   totalVariableExpenses: number;
+  cashOnHand: number; // รายรับ - บิลที่ติ๊กจ่ายแล้ว - รายจ่ายที่บันทึก
   remainingPool: number;
   dailyAllowanceToday: number;
   todayRemaining: number;

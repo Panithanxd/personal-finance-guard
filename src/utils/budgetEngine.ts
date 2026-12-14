@@ -3,6 +3,7 @@ import type {
   BudgetSummary,
   CategoryUsage,
   DailyStatus,
+  FixedBill,
   GuardrailCheck,
 } from '../types/finance';
 
@@ -46,10 +47,10 @@ export function calculateBudgetSummary(
       ? Math.max(0, state.savingsGoal.value)
       : Math.round((totalIncome * Math.max(0, Math.min(100, state.savingsGoal.value))) / 100);
 
-  const totalFixedBills = state.fixedBills.reduce((sum, b) => sum + b.amount, 0);
+  const totalFixedBills = state.fixedBills.reduce((sum, b) => sum + billAmountFor(b, monthKey), 0);
   const paidFixedBills = state.fixedBills
     .filter((b) => b.paidMonths.includes(monthKey))
-    .reduce((sum, b) => sum + b.amount, 0);
+    .reduce((sum, b) => sum + billAmountFor(b, monthKey), 0);
 
   const spendablePool = Math.max(0, totalIncome - lockedSavings - totalFixedBills);
 
@@ -113,6 +114,7 @@ export function calculateBudgetSummary(
     spentBeforeToday,
     spentToday,
     totalVariableExpenses,
+    cashOnHand: totalIncome - paidFixedBills - totalVariableExpenses,
     remainingPool,
     dailyAllowanceToday,
     todayRemaining,
@@ -195,4 +197,20 @@ export function formatTHB(amount: number): string {
     currency: 'THB',
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+// ยอดบิลของเดือนนั้น: ถ้าจ่ายแล้วใช้ยอดจริง, บิลยอดไม่แน่นอนที่ยังไม่จ่าย
+// ใช้ค่าเฉลี่ยยอดจริง 3 เดือนล่าสุด (ถ้ามี) ไม่งั้นใช้ยอดที่กันไว้
+export function billAmountFor(bill: FixedBill, monthKey: string): number {
+  const actual = bill.actualAmounts?.[monthKey];
+  if (actual !== undefined) return actual;
+  if (bill.variable) {
+    const past = Object.entries(bill.actualAmounts ?? {})
+      .filter(([m]) => m < monthKey)
+      .sort(([a], [b]) => b.localeCompare(a))
+      .slice(0, 3)
+      .map(([, v]) => v);
+    if (past.length > 0) return Math.round(past.reduce((a, b) => a + b, 0) / past.length);
+  }
+  return bill.amount;
 }

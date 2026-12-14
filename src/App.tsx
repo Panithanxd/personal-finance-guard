@@ -65,7 +65,7 @@ export function App() {
     }));
   };
 
-  const handleAddFixedBill = (name: string, amount: number, dueDay: number) => {
+  const handleAddFixedBill = (name: string, amount: number, dueDay: number, variable = false) => {
     setState((prev) => ({
       ...prev,
       fixedBills: [
@@ -76,6 +76,7 @@ export function App() {
           amount,
           dueDay,
           paidMonths: [],
+          ...(variable ? { variable: true, actualAmounts: {} } : {}),
         },
       ],
     }));
@@ -88,17 +89,22 @@ export function App() {
     }));
   };
 
-  const handleToggleBillPaid = (id: string, monthKey: string) => {
+  // actualAmount: ยอดจริงของบิลยอดไม่แน่นอน (ส่งมาตอนกดจ่าย)
+  const handleToggleBillPaid = (id: string, monthKey: string, actualAmount?: number) => {
     setState((prev) => ({
       ...prev,
       fixedBills: prev.fixedBills.map((b) => {
         if (b.id !== id) return b;
         const exists = b.paidMonths.includes(monthKey);
+        const actualAmounts = { ...(b.actualAmounts ?? {}) };
+        if (exists) delete actualAmounts[monthKey];
+        else if (actualAmount !== undefined) actualAmounts[monthKey] = actualAmount;
         return {
           ...b,
           paidMonths: exists
             ? b.paidMonths.filter((m) => m !== monthKey)
             : [...b.paidMonths, monthKey],
+          ...(b.variable || b.actualAmounts ? { actualAmounts } : {}),
         };
       }),
     }));

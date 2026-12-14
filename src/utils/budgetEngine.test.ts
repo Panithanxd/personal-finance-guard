@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState } from '../types/finance';
 import {
+  billAmountFor,
   calculateBudgetSummary,
   calculateSavingsStreak,
   checkExpenseGuardrail,
@@ -174,5 +175,37 @@ describe('budgetEngine', () => {
       ],
     });
     expect(calculateSavingsStreak(state, '2026-12-14')).toBe(2);
+  });
+});
+
+describe('variable bills and cash on hand', () => {
+  const water = {
+    id: 'w',
+    name: 'ค่าน้ำ',
+    amount: 200,
+    dueDay: 30,
+    paidMonths: ['2026-10', '2026-11'],
+    variable: true,
+    actualAmounts: { '2026-10': 150, '2026-11': 250 },
+  };
+
+  it('uses the average of past real amounts until this month is paid', () => {
+    expect(billAmountFor(water, '2026-12')).toBe(200);
+    expect(billAmountFor({ ...water, actualAmounts: { '2026-11': 300 } }, '2026-12')).toBe(300);
+    expect(billAmountFor({ ...water, variable: true, actualAmounts: {} }, '2026-12')).toBe(200);
+  });
+
+  it('takes the real amount off cash on hand once the bill is ticked', () => {
+    const unpaid = makeBaseState({
+      fixedBills: [{ ...water, paidMonths: [], actualAmounts: {} }],
+    });
+    expect(calculateBudgetSummary(unpaid, '2026-12-12').cashOnHand).toBe(30000);
+
+    const paid = makeBaseState({
+      fixedBills: [{ ...water, paidMonths: ['2026-12'], actualAmounts: { '2026-12': 180 } }],
+    });
+    const s = calculateBudgetSummary(paid, '2026-12-12');
+    expect(s.paidFixedBills).toBe(180);
+    expect(s.cashOnHand).toBe(30000 - 180);
   });
 });
