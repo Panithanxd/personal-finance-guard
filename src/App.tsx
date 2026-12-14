@@ -220,6 +220,8 @@ export function App() {
             savingsStreak={savingsStreak}
             onOpenAdd={openAddModal}
             onLoadDemo={() => setState(createMyState())}
+            onToggleBillPaid={handleToggleBillPaid}
+            onGoBills={() => setActiveTab('transactions')}
           />
         )}
         {activeTab === 'transactions' && (

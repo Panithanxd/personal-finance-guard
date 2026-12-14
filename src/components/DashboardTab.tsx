@@ -12,6 +12,7 @@ import {
 import type { AppState, BudgetSummary } from '../types/finance';
 import { formatTHB, getTodayString } from '../utils/budgetEngine';
 import { INCOME_CATEGORIES } from '../utils/storage';
+import { UpcomingBills } from './UpcomingBills';
 
 interface DashboardTabProps {
   state: AppState;
@@ -19,6 +20,8 @@ interface DashboardTabProps {
   savingsStreak: number;
   onOpenAdd: (type: 'income' | 'expense') => void;
   onLoadDemo: () => void;
+  onToggleBillPaid: (id: string, monthKey: string) => void;
+  onGoBills: () => void;
 }
 
 export const DashboardTab: React.FC<DashboardTabProps> = ({
@@ -27,6 +30,8 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
   savingsStreak,
   onOpenAdd,
   onLoadDemo,
+  onToggleBillPaid,
+  onGoBills,
 }) => {
   const today = getTodayString();
   const todayTransactions = state.transactions
@@ -227,6 +232,9 @@ export const DashboardTab: React.FC<DashboardTabProps> = ({
           </p>
         </div>
       </div>
+
+      {/* บิลที่ต้องจ่าย */}
+      <UpcomingBills bills={state.fixedBills} onTogglePaid={onToggleBillPaid} onGoBills={onGoBills} />
 
       {/* Category Caps & Today's Transactions */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

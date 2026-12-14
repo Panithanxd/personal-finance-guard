@@ -10,13 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import type { FixedBill } from '../types/finance';
-import {
-  billAmountFor,
-  formatMonthKey,
-  formatTHB,
-  getDaysInMonth,
-  getTodayString,
-} from '../utils/budgetEngine';
+import { billAmountFor, formatTHB } from '../utils/budgetEngine';
+import { billStatus, effectiveDueDay, STATUS_STYLE } from '../utils/bills';
 
 export type BillPatch = Partial<Pick<FixedBill, 'name' | 'amount' | 'dueDay' | 'variable'>>;
 
@@ -27,36 +22,6 @@ interface BillsSectionProps {
   onUpdate: (id: string, patch: BillPatch) => void;
   onDelete: (id: string) => void;
   onTogglePaid: (id: string, monthKey: string, actualAmount?: number) => void;
-}
-
-type BillStatus = 'paid' | 'overdue' | 'today' | 'soon' | 'later';
-
-const STATUS_STYLE: Record<BillStatus, string> = {
-  paid: 'bg-emerald-50 text-emerald-700',
-  overdue: 'bg-rose-100 text-rose-700',
-  today: 'bg-rose-600 text-white',
-  soon: 'bg-amber-100 text-amber-800',
-  later: 'bg-slate-100 text-slate-600',
-};
-
-// วันครบกำหนดจริงของเดือนนั้น (เช่น ตั้งวันที่ 31 แต่เดือนมี 30 วัน → 30)
-function effectiveDueDay(bill: FixedBill, month: string): number {
-  const [y, m] = month.split('-').map(Number);
-  return Math.min(bill.dueDay, getDaysInMonth(y, m));
-}
-
-function billStatus(bill: FixedBill, month: string): { status: BillStatus; label: string } {
-  if (bill.paidMonths.includes(month)) return { status: 'paid', label: 'จ่ายแล้ว' };
-  const today = getTodayString();
-  const thisMonth = formatMonthKey(today);
-  if (month < thisMonth) return { status: 'overdue', label: 'ค้างจ่าย' };
-  if (month > thisMonth) return { status: 'later', label: 'ยังไม่ถึง' };
-  const d = Number(today.slice(8, 10));
-  const due = effectiveDueDay(bill, month);
-  if (due < d) return { status: 'overdue', label: `เลยกำหนด ${d - due} วัน` };
-  if (due === d) return { status: 'today', label: 'ครบกำหนดวันนี้' };
-  if (due - d <= 3) return { status: 'soon', label: `อีก ${due - d} วัน` };
-  return { status: 'later', label: `อีก ${due - d} วัน` };
 }
 
 export const BillsSection: React.FC<BillsSectionProps> = ({
