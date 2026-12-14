@@ -13,6 +13,7 @@ import { QuickAddModal } from './components/QuickAddModal';
 import { SettingsTab } from './components/SettingsTab';
 import { TransactionsTab } from './components/TransactionsTab';
 import { createMyState } from './data/myProfile';
+import type { BillPatch } from './components/BillsSection';
 import type { AppState, Category, SavingsGoal, Transaction, TransactionType } from './types/finance';
 import {
   calculateBudgetSummary,
@@ -79,6 +80,18 @@ export function App() {
           ...(variable ? { variable: true, actualAmounts: {} } : {}),
         },
       ],
+    }));
+  };
+
+  const handleUpdateFixedBill = (id: string, patch: BillPatch) => {
+    setState((prev) => ({
+      ...prev,
+      fixedBills: prev.fixedBills.map((b) => {
+        if (b.id !== id) return b;
+        const next = { ...b, ...patch };
+        if (next.variable && !next.actualAmounts) next.actualAmounts = {};
+        return next;
+      }),
     }));
   };
 
@@ -214,6 +227,7 @@ export function App() {
             state={state}
             onDeleteTransaction={handleDeleteTransaction}
             onAddFixedBill={handleAddFixedBill}
+            onUpdateFixedBill={handleUpdateFixedBill}
             onDeleteFixedBill={handleDeleteFixedBill}
             onToggleBillPaid={handleToggleBillPaid}
           />
